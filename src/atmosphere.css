@@ -1,0 +1,73 @@
+/* A fixed, shared drawing surface. Only decorative layers move. */
+.ambient { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--paper); isolation: isolate; }
+.ambient-grid { position: absolute; inset: -80px; background-image: linear-gradient(rgba(36,71,165,.085) 1px,transparent 1px),linear-gradient(90deg,rgba(36,71,165,.085) 1px,transparent 1px); background-size: 64px 64px; opacity: .4; }
+.ambient-glow { position: absolute; inset: -20%; pointer-events: none; }
+.ambient-glow-blue { background: radial-gradient(ellipse at 85% 30%,rgba(58,109,231,.24),transparent 29%),radial-gradient(ellipse at 9% 72%,rgba(36,71,165,.15),transparent 32%); }
+.ambient-glow-amber { background: radial-gradient(ellipse at 80% 78%,rgba(246,186,50,.1),transparent 18%); }
+.ambient-plan { position: absolute; width: 118%; height: 125%; inset: -12% -9%; color: #3158a2; opacity: .3; pointer-events: none; }
+.ambient-plan-secondary { width: 130%; height: 135%; inset: -18% -15%; color: #5680bb; opacity: .25; }
+.ambient-reveal { stroke: #477ee3; stroke-width: 1.7; opacity: .55; }
+.ambient-grain { position: absolute; inset: 0; opacity: .15; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.22' filter='url(%23n)'/%3E%3C/svg%3E"); }
+main,.footer { position: relative; z-index: 1; }
+
+/* Complete static architecture is the default, including when motion is reduced. */
+.architecture-scene { position: relative; margin: 0 -28px 0 0; min-width: 0; color: #8ca9cd; }
+.scene-topline { display: flex; justify-content: space-between; align-items: center; margin: 0 28px 0 35px; padding-bottom: 14px; border-bottom: 1px solid rgba(117,163,227,.23); font: 10px 'DM Mono',monospace; letter-spacing: .15em; }
+.scene-cross { font-size: 20px; font-weight: 400; color: var(--brand-symbol); }
+.house-scene { display: block; width: 100%; height: auto; overflow: visible; }
+.scene-trace { opacity: .25; }
+.scene-light { opacity: 0; }
+.architecture-scene figcaption { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding-right: 26px; font: 9px 'DM Mono',monospace; letter-spacing: .14em; color: #8ea5be; }
+.scene-status { display: inline-flex; gap: 4px; }
+.scene-status i { width: 17px; height: 2px; background: var(--brand-symbol); }
+.scene-status i:last-child { background: var(--amber); }
+.scene-replacement { position: absolute; inset: 50px 5% 30px; width: 90%; height: calc(100% - 80px); object-fit: cover; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .ambient-grid { animation: technical-grid 20s linear infinite; }
+  .ambient-plan-primary { animation: drawing-near 18s ease-in-out infinite alternate; }
+  .ambient-plan-secondary { animation: drawing-far 29s ease-in-out infinite alternate; }
+  .ambient-glow-blue { animation: light-blue 14s ease-in-out infinite alternate; }
+  .ambient-glow-amber { animation: light-amber 23s ease-in-out infinite alternate; }
+  .ambient-reveal { animation: contour-reveal 12s ease-in-out infinite; }
+  .ambient-plan-secondary .ambient-reveal { animation-duration: 17s; animation-delay: -5s; }
+  .scene-trace { animation: trace-soften 5.8s ease both; }
+  .scene-trace path { stroke-dasharray: 1; animation: trace-house 1.8s cubic-bezier(.3,.4,.2,1) .15s both; }
+  .scene-volume { transform-box: fill-box; transform-origin: center bottom; animation: raise-volume 1.5s cubic-bezier(.2,.65,.25,1) 1.45s both; }
+  .scene-finish { animation: finish-house 1.8s ease 2.9s both; }
+  .scene-materials { animation: reveal-materials 1.9s ease 2.7s both; }
+  .scene-light { animation: facade-light 2.2s cubic-bezier(.25,.55,.3,1) 2.7s both; }
+}
+@keyframes technical-grid { to { transform: translate(64px,64px); } }
+@keyframes drawing-near { from { transform: translate3d(-25px,-15px,0); } to { transform: translate3d(65px,35px,0); } }
+@keyframes drawing-far { from { transform: translate3d(55px,-35px,0); } to { transform: translate3d(-70px,40px,0); } }
+@keyframes light-blue { from { transform: translate3d(8%,-5%,0); } to { transform: translate3d(-10%,8%,0); } }
+@keyframes light-amber { from { transform: translate3d(-10%,8%,0); } to { transform: translate3d(9%,-7%,0); } }
+@keyframes contour-reveal { 0%,100% { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .15; } 35%,65% { stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .85; } 90% { stroke-dasharray: 1; stroke-dashoffset: 0; opacity: .15; } }
+@keyframes trace-house { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes trace-soften { 0%,40% { opacity: 1; } 100% { opacity: .25; } }
+@keyframes raise-volume { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes finish-house { from { opacity: 0; } to { opacity: 1; } }
+@keyframes reveal-materials { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes facade-light { 0% { opacity: 0; transform: translateX(220px); } 12% { opacity: .85; } 83% { opacity: .85; } 100% { opacity: 0; transform: translateX(870px); } }
+.tab-hidden .ambient *,.tab-hidden .house-scene * { animation-play-state: paused !important; }
+@media (max-width: 950px) {
+  .ambient-plan { opacity: .25; }
+  .architecture-scene { margin-right: -18px; }
+}
+@media (max-width: 720px) {
+  .architecture-scene { width: min(100%,480px); justify-self: center; margin: 0; }
+  .scene-topline { font-size: 8px; margin-inline: 10px; padding-bottom: 5px; }
+  .architecture-scene figcaption { font-size: 8px; padding-right: 12px; }
+  .ambient-plan { width: 150%; height: 120%; inset: -10% -25%; opacity: .25; }
+  .ambient-plan-secondary { display: none; }
+  .ambient-grid { opacity: .25; }
+  .ambient-plan-primary { animation-duration: 22s; }
+  .ambient-glow-amber { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient *,.house-scene * { animation: none !important; transition: none !important; }
+  .scene-trace { opacity: .25; }
+  .scene-volume,.scene-finish { opacity: 1; transform: none; }
+  .scene-light { opacity: 0; }
+}
